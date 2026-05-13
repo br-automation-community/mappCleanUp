@@ -27,6 +27,7 @@ PROGRAM _CYCLIC
 				// Reset variables
 				brsmemset(ADR(CleanUp.DAT), 0, SIZEOF(CleanUp.DAT));
 				brsmemset(ADR(FileInformation), 0, SIZEOF(FileInformation));
+				StateAfterClose := CLEANUP_WAIT;
 
 				// Set callbacks and status
 				StateAfterInfo := CLEANUP_DIR_INFO;
@@ -43,11 +44,12 @@ PROGRAM _CYCLIC
 					// Reset variables
 					brsmemset(ADR(CleanUp.DAT), 0, SIZEOF(CleanUp.DAT));
 					brsmemset(ADR(FileInformation), 0, SIZEOF(FileInformation));
+					StateAfterClose := CLEANUP_WAIT;
 
 					// Set callbacks and status
 					StateAfterInfo := CLEANUP_DIR_INFO;
 					StateAfterRead := CLEANUP_DELETE_OLDER_THAN;
-					StateAfterDelete := CLEANUP_DIR_READ;
+					StateAfterDelete := CLEANUP_DIR_CLOSE;
 					CleanUp.Status := ERR_FUB_BUSY;
 					
 					State := CLEANUP_MEM_INFO;
@@ -63,6 +65,7 @@ PROGRAM _CYCLIC
 					brsmemset(ADR(CleanUp.DAT), 0, SIZEOF(CleanUp.DAT));
 					brsmemset(ADR(FileInformation), 0, SIZEOF(FileInformation));
 					SimFileCount := 0;
+					StateAfterClose := CLEANUP_WAIT;
 
 					// Set callbacks and status
 					StateAfterInfo := CLEANUP_DIR_INFO;
@@ -84,6 +87,7 @@ PROGRAM _CYCLIC
 					brsmemset(ADR(CleanUp.DAT), 0, SIZEOF(CleanUp.DAT));
 					brsmemset(ADR(FileInformation), 0, SIZEOF(FileInformation));
 					SimMemCount := 0;
+					StateAfterClose := CLEANUP_WAIT;
 
 					// Set callbacks and status
 					StateAfterInfo := CLEANUP_DIR_INFO;
@@ -285,6 +289,8 @@ PROGRAM _CYCLIC
 				IF FileDirInfo.Date > CleanUp.PAR.OlderThan THEN
 					brsstrcpy(ADR(FileDeleteName), ADR(FileDirInfo.Filename));
 					FileInformation := FileDirInfo;
+					CreateLoggerEntry(ADR('candidate found -> close/open cycle'), ADR(Logger));
+					StateAfterClose := CLEANUP_DIR_OPEN;
 					State := CLEANUP_FILE_DELETE;
 				ELSE
 					State := CLEANUP_DIR_READ;					
@@ -315,8 +321,10 @@ PROGRAM _CYCLIC
 			DirInfo_0.enable := FALSE;
 			DirInfo_0();
 			
+			CreateLoggerEntry(ADR('next max-files scan -> close/open cycle'), ADR(Logger));
 			StateAfterRead := CLEANUP_DELETE_MAX_FILES_1;
-			State := CLEANUP_DIR_INFO;
+			StateAfterClose := CLEANUP_DIR_INFO;
+			State := CLEANUP_DIR_CLOSE;
 		
 			// -------------------------------------------------------------------------------------------
 			// Delete files until minimum free space is restored
@@ -338,8 +346,10 @@ PROGRAM _CYCLIC
 			DirInfo_0.enable := FALSE;
 			DirInfo_0();
 			
+			CreateLoggerEntry(ADR('next min-space scan -> close/open cycle'), ADR(Logger));
 			StateAfterRead := CLEANUP_DELETE_MIN_SPACE_1;
-			State := CLEANUP_MEM_INFO;
+			StateAfterClose := CLEANUP_MEM_INFO;
+			State := CLEANUP_DIR_CLOSE;
 			
 			// -------------------------------------------------------------------------------------------
 			// Close dir read
@@ -355,9 +365,22 @@ PROGRAM _CYCLIC
 				brsstrcat(ADR(TmpStr1), ADR(CleanUp.PAR.Path));
 				CreateLoggerEntry(ADR(TmpStr1), ADR(Logger));
 				
+				// Reset file access FBs after close so the next open/read starts clean
+				DirClose_0.enable := FALSE;
+				DirClose_0();
+				DirOpen_0.enable := FALSE;
+				DirOpen_0();
+				DirReadEx_0.enable := FALSE;
+				DirReadEx_0();
 				
-				StateAfterInfo := CLEANUP_WAIT;
-				State := CLEANUP_MEM_INFO;
+				IF StateAfterClose <> CLEANUP_WAIT THEN
+					CreateLoggerEntry(ADR('close done -> continue with reopen callback'), ADR(Logger));
+					State := StateAfterClose;
+					StateAfterClose := CLEANUP_WAIT;
+				ELSE
+					StateAfterInfo := CLEANUP_WAIT;
+					State := CLEANUP_MEM_INFO;
+				END_IF
 											
 				// Error
 			ELSIF DirClose_0.status <> ERR_FUB_BUSY THEN
