@@ -33,3 +33,7 @@
 *.[Bb]ak
 *.[Oo]rig
 *.PVM
+
+.github/
+
+.vscode/
