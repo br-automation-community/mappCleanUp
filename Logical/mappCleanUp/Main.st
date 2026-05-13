@@ -1,10 +1,30 @@
 
-PROGRAM _INIT
-	(* Insert code here *)
-	 
-END_PROGRAM
-
 PROGRAM _CYCLIC
+	// Abort running command
+	IF EDGEPOS(CleanUp.CMD.Abort) AND State <> CLEANUP_WAIT AND State <> CLEANUP_ERR THEN
+		DevMemInfo_0.enable := FALSE;
+		DevMemInfo_0();
+		DirInfo_0.enable := FALSE;
+		DirInfo_0();
+		DirOpen_0.enable := FALSE;
+		DirOpen_0();
+		DirReadEx_0.enable := FALSE;
+		DirReadEx_0();
+		DirClose_0.enable := FALSE;
+		DirClose_0();
+		FileDelete_0.enable := FALSE;
+		FileDelete_0();
+
+		StateAfterRead := CLEANUP_WAIT;
+		StateAfterDelete := CLEANUP_WAIT;
+		StateAfterInfo := CLEANUP_WAIT;
+		StateAfterClose := CLEANUP_WAIT;
+		CleanUp.Status := ERR_OK;
+		brsmemset(ADR(CleanUp.CMD), 0, SIZEOF(CleanUp.CMD));
+		CreateLoggerEntry(ADR('cleanup aborted by command'), ADR(Logger));
+		State := CLEANUP_WAIT;
+	END_IF
+
 	CASE State OF
 		CLEANUP_WAIT:
 			CleanUp.Status := ERR_OK;

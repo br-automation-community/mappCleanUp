@@ -49,6 +49,11 @@ The task uses a variable structure to communicate with the outside world that ca
     </tr>
     <tr>
         <td></td>
+        <td>Abort</td>
+        <td colspan="3">Abort currently running cleanup command.</td>
+    </tr>
+    <tr>
+        <td></td>
         <td>ErrorReset</td>
         <td colspan="3">Reset error.</td>
     </tr>

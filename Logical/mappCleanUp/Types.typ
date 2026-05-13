@@ -13,6 +13,7 @@ TYPE
 		DeleteOldest : BOOL; (*Delete oldest file*)
 		DeleteOlderThan : BOOL; (*Update free space information. (CleanUp.DAT.FreeSpace)*)
 		UpdateFreeSpace : BOOL; (*Reset error.*)
+		Abort : BOOL; (*Abort running cleanup command*)
 		ErrorReset : BOOL;
 	END_STRUCT;
 	mappCleanUpParType : 	STRUCT 
