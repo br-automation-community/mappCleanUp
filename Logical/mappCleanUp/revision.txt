@@ -1,7 +1,9 @@
 Version 1.0
 - Fix issue where folders with a high number of files cause error 20723
 - Reset commands on error
+- Reset commands when finished
 - Reset FUBs on error
+- Added abort command
 
 Version 0.1
 
