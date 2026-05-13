@@ -421,8 +421,22 @@ PROGRAM _CYCLIC
 			// -------------------------------------------------------------------------------------------
 			// Error state
 		CLEANUP_ERR:
+				DevMemInfo_0.enable := FALSE;
+				DevMemInfo_0();
+				DirInfo_0.enable := FALSE;
+				DirInfo_0();
+				DirOpen_0.enable := FALSE;
+				DirOpen_0();
+				DirReadEx_0.enable := FALSE;
+				DirReadEx_0();
+				DirClose_0.enable := FALSE;
+				DirClose_0();
+				FileDelete_0.enable := FALSE;
+				FileDelete_0();
+
 			IF CleanUp.CMD.ErrorReset THEN
 				brsmemset(ADR(CleanUp.ERR), 0, SIZEOF(CleanUp.ERR));
+				brsmemset(ADR(CleanUp.CMD), 0, SIZEOF(CleanUp.CMD));
 			
 				State := CLEANUP_WAIT;
 			END_IF
