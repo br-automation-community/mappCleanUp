@@ -141,6 +141,11 @@ PROGRAM _CYCLIC
 			IF DevMemInfo_0.status = ERR_OK THEN
 				CleanUp.DAT.FreeSpace := DevMemInfo_0.freemem + (SimMemCount * CleanUp.PAR.Simulate);
 				
+				// Reset command bits when a command completed successfully
+				IF StateAfterInfo = CLEANUP_WAIT THEN
+					brsmemset(ADR(CleanUp.CMD), 0, SIZEOF(CleanUp.CMD));
+				END_IF
+				
 				// Go to next step
 				State := StateAfterInfo;
 					
